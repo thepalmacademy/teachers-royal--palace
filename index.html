@@ -228,7 +228,7 @@ table.stu tr.hl1>td:first-child{box-shadow:inset 6px 0 0 #1f9d4a}table.stu tr.hl
     <div><h3>Help</h3><a data-p="faq">FAQs</a><a data-p="contact">Contact Us</a><a>Privacy Policy</a></div>
   </div>
   <div class="contact">
-    <div><b>NEED HELP?</b><strong style="color:var(--navy);font-size:18px">+255 628092373 </strong></div>
+    <div><b>NEED HELP?</b><strong style="color:var(--navy);font-size:18px">+255 628092373</strong></div>
     <div><b>EMAIL</b>info@palmteachers.</div>
     <div><b>MAIN OFFICE</b>The Palm Academy</div>
     <div><b>P.O. BOX</b>Tunguu - Zanzibar</div>
@@ -544,23 +544,23 @@ const pages={
 papers:()=>lib('papers'),notes:()=>lib('notes'),scheme:()=>lib('scheme'),gallery:galPage,staff:staffPage,
 home:()=>`<div class="hero isw">${slides()}<div class="sweep"></div><div class="prog"></div><button class="arr l" id="hp" aria-label="Previous slide">&#10094;</button><button class="arr r" id="hn" aria-label="Next slide">&#10095;</button><div class="t"><div class="cps">${caps()}</div><div class="hbtn">${user?`<label class="btn">Change photos<input type="file" id="bgf" accept="image/*" multiple hidden></label><button class="btn" id="bgr" style="border:0;box-shadow:none">Reset</button><span style="margin-left:8px;font-size:13px;text-shadow:0 1px 4px #000">${bgnote()}</span>`:""}</div></div><div class="dots">${dots()}</div></div><div class="ticker"><span>Welcome to The Palm Academy &nbsp;&bull;&nbsp; Results are open to everyone &nbsp;&bull;&nbsp; Choose a class on the Results page to view the full report &nbsp;&bull;&nbsp; Past papers, notes and schemes of work are available for every Form</span></div><div class="card"><h2 style="color:var(--navy);margin-top:0">Results at a glance</h2>
 <p>View the results of every student in every class, from KG1 to Form 3. Results are ranked automatically and can be printed.</p>
-<div class="cols"><div class="stat"><b>${classes().length||"-"}</b>Classes loaded</div><div class="stat"><b>${classes().reduce((a,c)=>a+DATA[c].rows.length,0)}</b>Students</div></div></div>`,
+<div class="cols"><div class="stat"><b>${classes().length||"-"}</b>Classes loaded</div><div class="stat"><b>${classes().reduce((a,c)=>a+DATA[c].rows.length,0)}</b>Students</div></div>
+<p><button onclick="go('results')">View results</button></p></div>`,
 about:()=>`<div class="card">
 <h2 style="margin-top:0;color:var(--navy)">About Us</h2>
 <p>Our platform is designed to support teachers across all subjects by providing useful teaching references, educational resources, professional guidance, and tools to improve teaching and learning.</p>
 <p><b>Our Mission:</b> To empower teachers with knowledge, skills, and resources for effective teaching.</p>
 <p><b>Our Vision:</b> To promote quality education through innovation, collaboration, and continuous professional development.</p>
 </div>`,
-
+classes:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">Classes</h2><div class="cols">${classes().map(c=>`<div class="stat"><b>${c}</b>${DATA[c].rows.length} students</div>`).join("")||"<p>No results loaded yet.</p>"}</div></div>`,
 notices:()=>`<div class="card">
 <h2 style="margin-top:0;color:var(--navy)">Announcements</h2>
 <p>Stay updated with the latest educational news, announcements, teaching resources, and system updates across all subjects.</p>
 <p>Our platform is committed to supporting teachers, improving teaching skills, and making learning more effective.</p>
 <p><b>Stay Informed. Teach Better. Inspire the Future!</b></p>
 </div>`,
-
 contact:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">Contact Us</h2><p>Phone: +255 628092373<br>Email: info@palmteacher<br>P.O. Box 000, Zanzibar</p></div>`,
-faq:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">FAQs</h2><p><b>Who can view results?</b><br>Everyone can view results without logging in. Only the admin can upload or edit.</p><p><b>I forgot my password.</b><br>Contact the school office.</p><p><b>How are grades given?For STD IV - VII</b><br>A: 81–100, B: 61–80, C: 41–60, D: 21–40, F: 0–20.</p></div>`,
+faq:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">FAQs</h2><p><b>Who can view results?</b><br>Everyone can view results without logging in. Only the admin can upload or edit.</p><p><b>I forgot my password.</b><br>Contact the school office.</p><p><b>How are grades given? (Std IV - VII)</b><br>A: 81–100, B: 61–80, C: 41–60, D: 21–40, F: 0–20.</p></div>`,
 results:()=>dash(),
 login:()=>`<div class="card login"><div class="avatar">&#128100;</div><h2 style="margin:0 0 6px;color:var(--navy)">Admin login</h2>
 <p style="color:var(--muted);margin:0 0 10px">Only the admin can upload or edit content.</p>
@@ -677,12 +677,7 @@ async function loadRemote(){
   const tbl=async t=>{const r=await sb.from(t).select('*');if(r.error){errs.push(t+': '+r.error.message);return null}return r.data};
   const kv=await tbl('site_data'),d=await tbl('documents'),g=await tbl('gallery'),st=await tbl('staff');
   const m={};(kv||[]).forEach(r=>m[r.key]=r.value);
-  if(kv){
-    // Keep locally loaded class data if Supabase has no saved palmData record.
-    if(m.palmData && Object.keys(m.palmData).length){DATA=m.palmData}
-    PHOTOS=m.palmBg||PHOTOS;
-    if(m.palmLogo)setLogo(m.palmLogo)
-  }
+  if(kv){DATA=m.palmData||{};PHOTOS=m.palmBg||[];if(m.palmLogo)setLogo(m.palmLogo)}
   if(d)DOCS=d;if(g)GAL=g;if(st)STAFF=st;
   updNav();go(CUR||'home');
   if(errs.length)$('#main').insertAdjacentHTML('afterbegin',"<p class='err'>Database problem: "+esc(errs.join(' | '))+"</p>");
