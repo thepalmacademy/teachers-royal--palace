@@ -229,9 +229,9 @@ table.stu tr.hl1>td:first-child{box-shadow:inset 6px 0 0 #1f9d4a}table.stu tr.hl
   </div>
   <div class="contact">
     <div><b>NEED HELP?</b><strong style="color:var(--navy);font-size:18px">+255 000 000 000</strong></div>
-    <div><b>EMAIL</b>info@palmteachers.example</div>
-    <div><b>MAIN OFFICE</b>The Palm Teachers Royal Palace</div>
-    <div><b>P.O. BOX</b>P.O. Box 000, Zanzibar</div>
+    <div><b>EMAIL</b>info@palmteachers.</div>
+    <div><b>MAIN OFFICE</b>The Palm Academy</div>
+    <div><b>P.O. BOX</b>Tunguu - Zanzibar</div>
   </div>
   <div class="copy">© 2026 The Palm Teachers Royal Palace. All rights reserved.</div>
 </footer>
@@ -543,14 +543,52 @@ function bindStaff(){
 const pages={
 papers:()=>lib('papers'),notes:()=>lib('notes'),scheme:()=>lib('scheme'),gallery:galPage,staff:staffPage,
 home:()=>`<div class="hero isw">${slides()}<div class="sweep"></div><div class="prog"></div><button class="arr l" id="hp" aria-label="Previous slide">&#10094;</button><button class="arr r" id="hn" aria-label="Next slide">&#10095;</button><div class="t"><div class="cps">${caps()}</div><div class="hbtn">${user?`<label class="btn">Change photos<input type="file" id="bgf" accept="image/*" multiple hidden></label><button class="btn" id="bgr" style="border:0;box-shadow:none">Reset</button><span style="margin-left:8px;font-size:13px;text-shadow:0 1px 4px #000">${bgnote()}</span>`:""}</div></div><div class="dots">${dots()}</div></div><div class="ticker"><span>Welcome to The Palm Academy &nbsp;&bull;&nbsp; Results are open to everyone &nbsp;&bull;&nbsp; Choose a class on the Results page to view the full report &nbsp;&bull;&nbsp; Past papers, notes and schemes of work are available for every Form</span></div><div class="card"><h2 style="color:var(--navy);margin-top:0">Results at a glance</h2>
-<p>View the results of every student in every class, from KG1 to Form 3. No login needed. Results are ranked automatically and can be printed.</p>
+<p>View the results of every student in every class, from KG1 to Form 3. Results are ranked automatically and can be printed.</p>
 <div class="cols"><div class="stat"><b>${classes().length||"-"}</b>Classes loaded</div><div class="stat"><b>${classes().reduce((a,c)=>a+DATA[c].rows.length,0)}</b>Students</div></div>
 <p><button onclick="go('results')">View results</button></p></div>`,
-about:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">About Us</h2><p>The Palm Teachers Royal Palace is a school committed to quality teaching and learning. Add your school history, mission and vision here.</p></div>`,
+about:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">About Us</h2><p># About Us
+
+### Empowering Teachers, Inspiring Learners
+
+Welcome to our platform, a dedicated educational resource designed to support teachers in improving their teaching skills, expanding their knowledge, and becoming more effective educators.
+
+We believe that teachers are the foundation of a strong education system. Every great learner begins with a dedicated teacher, and every great teacher deserves access to the right resources, guidance, and professional support.
+
+Our platform provides teachers with useful teaching references, educational materials, practical guidance, innovative teaching strategies, and valuable resources to make teaching and learning more effective, engaging, and meaningful.
+
+### Our Mission
+To empower teachers with knowledge, resources, and practical teaching support that enhance their professional abilities and improve the quality of education.
+
+### Our Vision
+To become a trusted educational platform that inspires, supports, and connects teachers while contributing to a better education system.
+
+### Our Core Values
+- **Knowledge:** Promoting continuous learning and professional growth.
+- **Excellence:** Encouraging effective and quality teaching practices.
+- **Innovation:** Supporting modern and creative teaching approaches.
+- **Accessibility:** Making useful educational resources easier to access.
+- **Collaboration:** Encouraging teachers to share knowledge and learn from one another.
+
+### Our Commitment
+We are committed to making teaching easier, smarter, and more effective by providing resources that help teachers prepare better lessons, develop their abilities, solve classroom challenges, and inspire the next generation.
+
+**Together, let's empower teachers, transform classrooms, and build a brighter future through education.**.</p></div>`,
 classes:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">Classes</h2><div class="cols">${classes().map(c=>`<div class="stat"><b>${c}</b>${DATA[c].rows.length} students</div>`).join("")||"<p>No results loaded yet.</p>"}</div></div>`,
-notices:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">Announcements</h2><p><b>Results are ready.</b> Teachers can view them after signing in.</p></div>`,
-contact:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">Contact Us</h2><p>Phone: +255 000 000 000<br>Email: info@palmteachers.example<br>P.O. Box 000, Zanzibar</p></div>`,
-faq:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">FAQs</h2><p><b>Who can view results?</b><br>Everyone can view results without logging in. Only the admin can upload or edit.</p><p><b>I forgot my password.</b><br>Contact the school office.</p><p><b>How are grades given?</b><br>A: 81–100, B: 61–80, C: 41–60, D: 21–40, F: 0–20.</p></div>`,
+notices:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">Announcements</h2><p><b>Welcome to our Announcements section!
+
+This section is dedicated to sharing important educational updates, academic information, teaching opportunities, professional development activities, and other important notices relevant to Social Studies teachers..</b> Important educational news and updates.
+
+Changes in the Social Studies curriculum.
+
+Teaching and learning resources.
+
+Workshops, seminars, and training opportunities.
+
+Examination updates and academic schedules.
+
+New teaching materials and professional development opportunities...</p></div>`,
+contact:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">Contact Us</h2><p>Phone: +255 628092373<br>Email: info@palmteacher<br>P.O. Box 000, Zanzibar</p></div>`,
+faq:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">FAQs</h2><p><b>Who can view results?</b><br>Everyone can view results without logging in. Only the admin can upload or edit.</p><p><b>I forgot my password.</b><br>Contact the school office.</p><p><b>How are grades given?For STD IV - VII</b><br>A: 81–100, B: 61–80, C: 41–60, D: 21–40, F: 0–20.</p></div>`,
 results:()=>dash(),
 login:()=>`<div class="card login"><div class="avatar">&#128100;</div><h2 style="margin:0 0 6px;color:var(--navy)">Admin login</h2>
 <p style="color:var(--muted);margin:0 0 10px">Only the admin can upload or edit content.</p>
