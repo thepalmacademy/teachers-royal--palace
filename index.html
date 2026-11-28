@@ -677,7 +677,12 @@ async function loadRemote(){
   const tbl=async t=>{const r=await sb.from(t).select('*');if(r.error){errs.push(t+': '+r.error.message);return null}return r.data};
   const kv=await tbl('site_data'),d=await tbl('documents'),g=await tbl('gallery'),st=await tbl('staff');
   const m={};(kv||[]).forEach(r=>m[r.key]=r.value);
-  if(kv){DATA=m.palmData||{};PHOTOS=m.palmBg||[];if(m.palmLogo)setLogo(m.palmLogo)}
+  if(kv){
+    // Keep locally loaded class data if Supabase has no saved palmData record.
+    if(m.palmData && Object.keys(m.palmData).length){DATA=m.palmData}
+    PHOTOS=m.palmBg||PHOTOS;
+    if(m.palmLogo)setLogo(m.palmLogo)
+  }
   if(d)DOCS=d;if(g)GAL=g;if(st)STAFF=st;
   updNav();go(CUR||'home');
   if(errs.length)$('#main').insertAdjacentHTML('afterbegin',"<p class='err'>Database problem: "+esc(errs.join(' | '))+"</p>");
