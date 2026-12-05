@@ -5,6 +5,7 @@
 <meta name="theme-color" content="#0f172a">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes, viewport-fit=cover">
 <title>The Palm Teachers Royal Palace – Results Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--red:#b88318;--soft:linear-gradient(90deg,#0f1c30,#1d3354);--navy:#0f294a;--bg:#f4f7fb;--card:#ffffff;--text:#132238;--muted:#5a6b82;--line:#dce4ef;--blue:#1b4b8c;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -200,6 +201,52 @@ table.stu tr.hl3>td{background:#c9a2ff!important;font-weight:700}
 table.stu tr.hl1>td:not([class*="g-"]),table.stu tr.hl2>td:not([class*="g-"]),table.stu tr.hl3>td:not([class*="g-"]),table.stu tr:hover>td:not([class*="g-"]){color:#111!important}
 table.stu tr.hl1>td:first-child{box-shadow:inset 6px 0 0 #1f9d4a}table.stu tr.hl2>td:first-child{box-shadow:inset 6px 0 0 #d49b00}table.stu tr.hl3>td:first-child{box-shadow:inset 6px 0 0 #7a3ac8}
 @media print{table.stu tr.hl1>td,table.stu tr.hl2>td,table.stu tr.hl3>td{background:transparent!important;box-shadow:none!important;font-weight:inherit!important}}
+
+/* ===== Admin login: split design ===== */
+.lgx{display:flex;max-width:900px;min-height:480px;margin:20px auto;border-radius:22px;overflow:hidden;background:#f4f4f7;color:#222;box-shadow:0 12px 40px rgba(0,0,0,.25);font-family:"Poppins","Trebuchet MS",system-ui,sans-serif}
+.lgx button{box-shadow:none}
+.lgx-l{flex:0 0 56%;margin-right:-9%;padding:60px 90px 60px 50px;color:#fff;display:flex;flex-direction:column;justify-content:center;background:linear-gradient(180deg,#6b0614 85%,rgba(107,6,20,.6));clip-path:polygon(0 0,100% 0,84% 100%,0 100%)}
+.lgx-l h2{font-size:34px;line-height:1.25;margin:0 0 20px;color:#fff;display:inline-block;padding-bottom:8px;border-bottom:2px dashed rgba(255,255,255,.8);align-self:flex-start}
+.lgx-l p{margin:0 0 28px;font-size:15px;line-height:1.7;max-width:300px}
+.lgx-b{display:flex;gap:12px;flex-wrap:wrap}
+.lgx-b button{padding:12px 24px;border-radius:30px;font-weight:700;font-size:14px;cursor:pointer}
+.lgx-b .w{background:#fff;color:#222;border:0}
+.lgx-b .o{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7)}
+.lgx-r{flex:1;padding:40px 40px 30px calc(9% + 28px);text-align:center;display:flex;flex-direction:column;justify-content:center}
+.lgx-r h1{margin:0 0 12px;color:#6b0614;font-size:30px}
+.lgx-r .sub{border-top:1px solid #ddd;padding-top:12px;margin:0 0 26px;color:#555;font-size:14px}
+.lgx-f{position:relative;margin-bottom:16px}
+.lgx-f svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;fill:#3498db}
+.lgx-f input{width:100%;margin:0;padding:15px 16px 15px 46px;border:1px solid #ddd;border-radius:12px;background:#fff;color:#222;font:inherit;font-size:15px}
+.lgx-r .err{margin:4px 0 14px;font-size:14px}
+.lgx-go{width:100%;padding:15px;border:0;border-radius:10px;background:#6b0614;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.lgx-go:hover{background:#85091a}
+.lgx-or{display:flex;align-items:center;gap:12px;margin:22px 0 14px;color:#666;font-size:13px}
+.lgx-or:before,.lgx-or:after{content:"";flex:1;height:1px;background:#ddd}
+.lgx-s{display:flex;justify-content:center;gap:16px}
+.lgx-s span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:18px}
+@media (max-width:800px){
+.lgx{flex-direction:column;margin:10px 0}
+.lgx-l{flex:none;margin:0;padding:36px 24px 56px;clip-path:polygon(0 0,100% 0,100% 88%,0 100%)}
+.lgx-l h2{font-size:26px}.lgx-r{padding:20px 20px 30px}
+}
+/* ===== Login success transition ===== */
+.lgx-l{display:grid;align-content:center;transition:transform 1s cubic-bezier(.65,0,.35,1),clip-path 1s cubic-bezier(.65,0,.35,1),padding 1s,margin 1s}
+.lgx-l>div.wa,.lgx-l>div.wb{grid-area:1/1;transition:opacity .5s,transform .8s}
+.lgx-l>div.wa{display:flex;flex-direction:column}
+.lgx-l>div.wb{opacity:0;transform:translateY(20px);pointer-events:none;text-align:center}
+.lgx-l>div.wb h2{border:0;display:block}
+.lgx-l>div.wb p{margin:0 auto;max-width:280px}
+.lgx-r{transition:opacity .5s}
+.lgx.win .lgx-r{opacity:0;pointer-events:none}
+.lgx.win .lgx-l{transform:translateX(78.5%);clip-path:polygon(100% 0,0 0,16% 100%,100% 100%);padding:60px 50px 60px 90px}
+.lgx.win .lgx-l>div.wa{opacity:0;transform:translateY(-20px);pointer-events:none}
+.lgx.win .lgx-l>div.wb{opacity:1;transform:none;transition-delay:.6s}
+@media (max-width:800px){
+.lgx.win .lgx-l{transform:none;clip-path:polygon(0 0,100% 0,100% 100%,0 100%);min-height:380px;padding:36px 24px}
+.lgx.win .lgx-r{display:none}
+}
+@media (prefers-reduced-motion:reduce){.lgx-l,.lgx-l>div,.lgx-r{transition:none}}
 </style>
 </head>
 <body>
@@ -562,10 +609,17 @@ notices:()=>`<div class="card">
 contact:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">Contact Us</h2><p>Phone: +255 628092373<br>Email: info@palmteacher<br>P.O. Box 000, Zanzibar</p></div>`,
 faq:()=>`<div class="card"><h2 style="margin-top:0;color:var(--navy)">FAQs</h2><p><b>Who can view results?</b><br>Everyone can view results without logging in. Only the admin can upload or edit.</p><p><b>I forgot my password.</b><br>Contact the school office.</p><p><b>How are grades given? FOR  (STD IV - VII)</b><br>A: 81–100, B: 61–80, C: 41–60, D: 21–40, F: 0–20.</p></div>`,
 results:()=>dash(),
-login:()=>`<div class="card login"><div class="avatar">&#128100;</div><h2 style="margin:0 0 6px;color:var(--navy)">Admin login</h2>
-<p style="color:var(--muted);margin:0 0 10px">Only the admin can upload or edit content.</p>
-<input id="u" placeholder="${sb?'Admin email':'Username'}" autocomplete="username"><input id="p" type="password" placeholder="Password" autocomplete="current-password">
-<div class="err" id="err"></div><button id="lb">Log in</button></div>`
+login:()=>`<div class="lgx">
+<div class="lgx-l"><div class="wa"><h2>Welcome to<br>The Palm<br>Academy</h2>
+<p>Every successful nation starts in the foundation of professional shaper teachers</p>
+<div class="lgx-b"><button type="button" class="w" onclick="go('contact')">Join Now</button><button type="button" class="o" onclick="go('notices')">Visit Blog</button></div></div>
+<div class="wb"><h2>Welcome back,<br>Admin!</h2><p>Login successful. Taking you to the results...</p></div></div>
+<div class="lgx-r"><h1>Login</h1><div class="sub">Sign as admin</div>
+<div class="lgx-f"><svg viewBox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4 0-8 2-8 5v3h16v-3c0-3-4-5-8-5z"/></svg><input id="u" placeholder="${sb?'Admin email':'Username'}" autocomplete="username"></div>
+<div class="lgx-f"><svg viewBox="0 0 24 24"><path d="M18 8h-1V6a5 5 0 0 0-10 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2zM9 6a3 3 0 0 1 6 0v2H9V6z"/></svg><input id="p" type="password" placeholder="Password" autocomplete="current-password"></div>
+<div class="err" id="err"></div><button class="lgx-go" id="lb">Sign In</button>
+<div class="lgx-or">or continue with</div>
+<div class="lgx-s"><span style="background:#3b5998">f</span><span style="background:#db4437">G</span><span style="background:#55acee">t</span></div></div></div>`
 };
 // ===== RESULTS PAGE: heading, class list, overall summary, one page per class =====
 let RTERM='Second Term',RYEAR='2026',VIEWCLS=null;
@@ -646,6 +700,14 @@ function bindZoom(){const m=$('#zm'),p=$('#zp'),f=$('#zf');if(!m)return;
   m.onclick=()=>setZ((window.curZ||1)-.1);p.onclick=()=>setZ((window.curZ||1)+.1);f.onclick=()=>{ZOOM=null;applyZoom()}}
 window.addEventListener('resize',()=>{if(ZOOM===null&&$('#zbox'))applyZoom()});
 const updNav=()=>{const l=$('#loginLink');if(l)l.textContent=user?'Log out':'Admin Login';const b=$('#logoBox');if(b)b.style.cursor=user?'pointer':'default'};
+// ---- Login success: slide panel + "Welcome back" then open Results ----
+function welcome(){
+  updNav();
+  const b=$('.lgx'),btn=$('#lb');if(btn)btn.disabled=true;
+  if(!b){go('results');return}
+  b.classList.add('win');
+  setTimeout(()=>go('results'),2200);
+}
 function go(p){
   FS=false;document.body.classList.remove('fs');
   if(p==='login'&&user){logout();p='home'}CUR=p;
@@ -654,8 +716,8 @@ function go(p){
   if(p==="results")bindResults();
   if(p==="login"){
     $("#lb").onclick=async()=>{const em=$("#u").value.trim(),pw=$("#p").value,bad=()=>{$("#err").textContent="Wrong email or password. Check both and try again."};
-      if(sb){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)return bad();user={name:'Admin',email:em};msg="";go("results")}
-      else{const t=TEACHERS[em.toLowerCase()];if(t&&t.pass===pw){user=t;msg="";go("results")}else bad()}};
+      if(sb){const {error}=await sb.auth.signInWithPassword({email:em,password:pw});if(error)return bad();user={name:'Admin',email:em};msg="";welcome()}
+      else{const t=TEACHERS[em.toLowerCase()];if(t&&t.pass===pw){user=t;msg="";welcome()}else bad()}};
     $("#p").onkeydown=e=>{if(e.key==="Enter")$("#lb").click()}
   }
   updNav();
