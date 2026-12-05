@@ -202,6 +202,18 @@ table.stu tr.hl1>td:not([class*="g-"]),table.stu tr.hl2>td:not([class*="g-"]),ta
 table.stu tr.hl1>td:first-child{box-shadow:inset 6px 0 0 #1f9d4a}table.stu tr.hl2>td:first-child{box-shadow:inset 6px 0 0 #d49b00}table.stu tr.hl3>td:first-child{box-shadow:inset 6px 0 0 #7a3ac8}
 @media print{table.stu tr.hl1>td,table.stu tr.hl2>td,table.stu tr.hl3>td{background:transparent!important;box-shadow:none!important;font-weight:inherit!important}}
 
+/* ===== Overall summary: neat rounded table boxes ===== */
+.osec .wrap{border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(15,41,74,.10);background:var(--card);margin-bottom:6px;overflow-x:auto;overflow-y:hidden}
+.osec table.otable{border-collapse:separate;border-spacing:0;font-size:13px}
+.osec table.otable th{padding:10px 8px;border:0}
+.osec table.otable td{padding:9px 8px;border-bottom:1px solid var(--line)}
+.osec table.otable tbody tr:last-child td{border-bottom:0}
+.osec table.otable tbody tr:last-child td:first-child{border-bottom-left-radius:14px}
+.osec table.otable tbody tr:last-child td:last-child{border-bottom-right-radius:14px}
+.osec table.otable thead th:first-child{border-top-left-radius:13px}
+.osec table.otable thead th:last-child{border-top-right-radius:13px}
+.osec .stitle{margin-top:26px}
+.osec .ocard{border-radius:14px;box-shadow:0 4px 14px rgba(15,41,74,.10)}
 /* ===== Admin login: split design ===== */
 .lgx{display:flex;max-width:900px;min-height:480px;margin:20px auto;border-radius:22px;overflow:hidden;background:#f4f4f7;color:#222;box-shadow:0 12px 40px rgba(0,0,0,.25);font-family:"Poppins","Trebuchet MS",system-ui,sans-serif}
 .lgx button{box-shadow:none}
