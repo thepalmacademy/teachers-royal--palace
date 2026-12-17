@@ -164,6 +164,27 @@
         padding: 0 !important;
       }
     }
+
+    /* ===== Sidebar menu glassmorphism (chosen in Appearance & Branding) ===== */
+    #sbGlassBg{position:fixed;left:0;top:0;bottom:0;width:16rem;z-index:49;pointer-events:none;transition:transform .3s;
+      background-color:var(--deep-navy);
+      background-image:radial-gradient(circle at 18% 10%,var(--royal-blue) 0,transparent 46%),radial-gradient(circle at 90% 42%,var(--emerald-brand) 0,transparent 40%),radial-gradient(circle at 22% 86%,var(--gold) 0,transparent 42%),radial-gradient(circle at 80% 96%,var(--royal-blue) 0,transparent 36%)}
+    #sbGlassBg.sb-closed{transform:translateX(-100%)}
+    @media (min-width:1024px){#sbGlassBg.sb-closed{transform:none}}
+    body.sbg-frosted #sidebar{background:rgba(8,27,69,.45);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%);border-right-color:rgba(255,255,255,.22);box-shadow:inset -1px 0 0 rgba(255,255,255,.14),10px 0 34px rgba(0,0,0,.18)}
+    body.sbg-crystal #sidebar{background:rgba(255,255,255,.07);-webkit-backdrop-filter:blur(8px) saturate(140%);backdrop-filter:blur(8px) saturate(140%);border-right-color:rgba(255,255,255,.42);box-shadow:inset -1px 0 0 rgba(255,255,255,.25)}
+    body.sbg-aurora #sidebar{background:linear-gradient(160deg,rgba(37,99,235,.42),rgba(16,185,129,.28) 60%,rgba(244,183,64,.22));-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border-right-color:rgba(255,255,255,.28)}
+    body.sbg-golden #sidebar{background:rgba(212,168,79,.20);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-right-color:rgba(240,203,117,.55);box-shadow:inset -1px 0 0 rgba(240,203,117,.25)}
+    body.sbg-midnight #sidebar{background:rgba(2,6,23,.72);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border-right-color:rgba(255,255,255,.12)}
+    body.sbg-pearl #sbGlassBg{background-color:#e8eefc;background-image:radial-gradient(circle at 18% 10%,rgba(37,99,235,.55) 0,transparent 46%),radial-gradient(circle at 90% 42%,rgba(16,185,129,.45) 0,transparent 40%),radial-gradient(circle at 22% 86%,rgba(244,183,64,.55) 0,transparent 42%)}
+    body.sbg-pearl #sidebar{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(20px) saturate(170%);backdrop-filter:blur(20px) saturate(170%);border-right-color:rgba(15,23,42,.12);color:#0f172a}
+    body.sbg-pearl #sidebar .text-slate-300{color:#1e293b}
+    body.sbg-pearl #sidebar .text-slate-400{color:#475569}
+    body.sbg-pearl #sidebar .text-white:not(.bg-bright){color:#0f172a}
+    body.sbg-pearl #sidebar #sidebarSchoolName,body.sbg-pearl #sidebar p.font-bold.text-gold{color:#92400e}
+    body.sbg-pearl #sidebar .border-white\/10{border-color:rgba(15,23,42,.12)}
+    body.sbg-pearl #sidebar .bg-white\/5{background:rgba(255,255,255,.55)}
+    @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){body[class*="sbg-"] #sidebar{background:var(--deep-navy)!important}body.sbg-pearl #sidebar{background:#f1f5f9!important}}
   </style>
 </head>
 <body class="bg-bgLight text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200">
@@ -1588,6 +1609,20 @@
                     ].map(gs => `
                       <button type="button" onclick="setGlassStyle('${gs.id}')" class="px-3 py-2 rounded-xl border text-xs font-bold transition ${(state.glassStyle || 'default') === gs.id ? 'bg-royal text-white border-royal shadow-sm' : 'bg-bgLight dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-navy dark:text-white hover:border-royal'}">
                         ${gs.label}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Sidebar Menu Glass Style -->
+                <div class="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2.5">
+                  <h4 class="font-display font-bold text-sm text-navy dark:text-white"><i class="fa-solid fa-table-columns text-bright mr-1.5"></i>Sidebar Menu Glass Style</h4>
+                  <p class="text-[11px] text-slate-500">Applies to the left menu of the teacher portal (on phones it shows when you open the menu).</p>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                    ${SB_GLASS.map(gs => `
+                      <button type="button" onclick="setSidebarGlass('${gs.id}')" class="p-2 rounded-xl border-2 text-left transition ${(state.sidebarGlass || 'default') === gs.id ? 'border-royal bg-royal/10' : 'border-slate-200 dark:border-slate-700 hover:border-royal'}">
+                        <div class="w-full h-10 rounded-lg mb-1.5 border border-white/30" style="${gs.prev}"></div>
+                        <p class="text-[11px] font-bold text-navy dark:text-white leading-tight">${gs.label}</p>
                       </button>
                     `).join('')}
                   </div>
@@ -3666,6 +3701,35 @@ async function saveMarks(b){
   try{await api('/marks','PUT',{...k,rows});showToast('Marks saved.')}catch(e){fail(e)}
   b.disabled=false;
 }
+
+// ===== Sidebar menu glassmorphism =====
+const SB_GLASS=[
+  {id:'default', label:'Solid Navy (default)', prev:'background:var(--deep-navy)'},
+  {id:'frosted', label:'Frosted Heavy',  prev:'background:linear-gradient(135deg,var(--royal-blue),var(--emerald-brand)),#081B45;box-shadow:inset 0 0 0 40px rgba(8,27,69,.45)'},
+  {id:'crystal', label:'Crystal Clear',  prev:'background:linear-gradient(135deg,var(--royal-blue),var(--gold));box-shadow:inset 0 0 0 40px rgba(255,255,255,.08)'},
+  {id:'aurora',  label:'Aurora Blend',   prev:'background:linear-gradient(135deg,#2563EB,#10B981 60%,#F4B740)'},
+  {id:'golden',  label:'Golden Tint',    prev:'background:linear-gradient(135deg,#0B0B0C,#D4A84F)'},
+  {id:'midnight',label:'Midnight Smoke', prev:'background:linear-gradient(135deg,#020617,#334155)'},
+  {id:'pearl',   label:'Pearl (Light)',  prev:'background:linear-gradient(135deg,#e8eefc,#ffffff)'}
+];
+function applySidebarGlass(){
+  const id=state.sidebarGlass||'default',pv=document.getElementById('portalView'),sb=document.getElementById('sidebar');
+  if(!pv||!sb)return;
+  Array.from(document.body.classList).filter(c=>c.indexOf('sbg-')===0).forEach(c=>document.body.classList.remove(c));
+  let bg=document.getElementById('sbGlassBg');
+  if(!bg){bg=document.createElement('div');bg.id='sbGlassBg';bg.className='no-print';pv.appendChild(bg)}
+  if(id==='default'||!SB_GLASS.some(s=>s.id===id)){bg.style.display='none';return}
+  document.body.classList.add('sbg-'+id);bg.style.display='';
+  bg.classList.toggle('sb-closed',sb.classList.contains('-translate-x-full'));
+}
+function setSidebarGlass(id){
+  state.sidebarGlass=id;saveState();applySidebarGlass();renderModule('admin');
+  const s=SB_GLASS.find(x=>x.id===id);showToast('Sidebar style: '+(s?s.label:id));
+}
+const _applyBrand=applyBranding;
+applyBranding=function(){_applyBrand();applySidebarGlass()};
+const _togSide=toggleMobileSidebar;
+toggleMobileSidebar=function(open){_togSide(open);const bg=document.getElementById('sbGlassBg');if(bg)bg.classList.toggle('sb-closed',!open)};
 </script>
 </body>
 </html>
