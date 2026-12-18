@@ -528,32 +528,31 @@
 
       <form onsubmit="handleLoginSubmit(event)" class="space-y-3.5">
         <div>
-          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Teacher ID or Email</label>
-          <input id="loginEmail" type="text" required value="admin@palmacademy.edu" class="w-full px-4 py-2.5 rounded-xl bg-bgLight dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-bright" />
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Sign in as</label>
+          <select id="loginRole" onchange="updateLoginHint()" class="w-full px-4 py-2.5 rounded-xl bg-bgLight dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:border-bright">
+            <option value="teacher">Teacher</option>
+            <option value="head">Head Teacher</option>
+            <option value="super">Super Administrator</option>
+          </select>
+          <p id="loginHint" class="text-[11px] text-slate-500 mt-1"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">ID or Email</label>
+          <input id="loginEmail" type="text" required autocomplete="username" class="w-full px-4 py-2.5 rounded-xl bg-bgLight dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-bright" />
         </div>
         <div>
           <label class="block text-xs font-semibold mb-1 text-slate-600 dark:text-slate-300">Password</label>
-          <input id="loginPass" type="password" required value="demo1234" class="w-full px-4 py-2.5 rounded-xl bg-bgLight dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-bright" />
+          <input id="loginPass" type="password" required autocomplete="current-password" class="w-full px-4 py-2.5 rounded-xl bg-bgLight dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm focus:outline-none focus:border-bright" />
         </div>
         <div class="flex items-center justify-between text-xs">
           <label class="flex items-center gap-2 cursor-pointer text-slate-600 dark:text-slate-400">
             <input type="checkbox" checked class="rounded border-slate-300 text-royal" /> Remember Me
           </label>
-          <button type="button" onclick="showToast('Password reset email sent (demo).', 'info')" class="text-bright hover:underline font-medium">Forgot Password?</button>
+          <button type="button" onclick="showToast('Ask the Super Administrator to reset your password.', 'info')" class="text-bright hover:underline font-medium">Forgot Password?</button>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-royal hover:bg-navy text-white font-bold text-sm shadow-glow transition">Sign In to Portal</button>
       </form>
 
-      <div class="mt-6 pt-5 border-t border-slate-200 dark:border-slate-800">
-        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5 text-center">Quick Demo Role Login</p>
-        <div class="grid grid-cols-2 gap-2">
-          <button onclick="quickDemoLogin('Teacher')" class="py-2 px-3 rounded-xl bg-bgLight dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-semibold transition">Teacher</button>
-          <button onclick="quickDemoLogin('Head of Department')" class="py-2 px-3 rounded-xl bg-bgLight dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-semibold transition">Head of Dept</button>
-          <button onclick="quickDemoLogin('Academic Coordinator')" class="py-2 px-3 rounded-xl bg-bgLight dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-semibold transition">Coordinator</button>
-          <button onclick="quickDemoLogin('School Administrator')" class="py-2 px-3 rounded-xl bg-bgLight dark:bg-slate-800 hover:bg-royal hover:text-white text-xs font-semibold transition">School Admin</button>
-          <button onclick="quickDemoLogin('Super Administrator')" class="col-span-2 py-2.5 px-3 rounded-xl bg-gold/25 text-navy dark:text-gold hover:bg-gold hover:text-navy text-xs font-bold transition"><i class="fa-solid fa-crown mr-1"></i> Super Administrator</button>
-        </div>
-      </div>
     </div>
   </div>
 
@@ -991,7 +990,7 @@
       return state.currentUser && state.currentUser.role === 'Super Administrator';
     }
     function canAccessAdmin() {
-      return state.currentUser && ['Super Administrator', 'School Administrator', 'Academic Coordinator', 'Head of Department'].includes(state.currentUser.role);
+      return state.currentUser && ['Super Administrator', 'Head Teacher'].includes(state.currentUser.role);
     }
 
     function quickDemoLogin(role) {
@@ -1075,7 +1074,7 @@
         ]}
       ];
 
-      if (canAccessAdmin()) {
+      if (isSuperAdmin()) {
         groups.push({
           title: 'Administration',
           items: [{ id: 'admin', label: 'Super Admin Panel', icon: 'fa-shield-halved' }]
@@ -1482,8 +1481,8 @@
 
     /* ---------- 3. SUPER ADMIN PANEL (Teachers CRUD + Branding) ---------- */
     function viewAdmin() {
-      if (!canAccessAdmin()) {
-        return `<div class="p-8 bg-white dark:bg-slate-900 rounded-3xl text-center font-bold text-urgent">Access Restricted to Administrators.</div>`;
+      if (!isSuperAdmin()) {
+        return `<div class="p-8 bg-white dark:bg-slate-900 rounded-3xl text-center font-bold text-urgent">Access Restricted to the Super Administrator.</div>`;
       }
       const superAdmin = isSuperAdmin();
       return `
@@ -3118,24 +3117,59 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const inp='class="px-3 py-2 rounded-xl border border-slate-300 text-slate-900 w-full"',btn='class="px-4 py-2 rounded-xl bg-royal text-white text-sm font-bold"';
 async function api(path,method='GET',body){
   if(!API)throw new Error('Paste your Worker address into index.html first.');
+  if(!localStorage.getItem('trp_token')&&path!=='/login'&&(method!=='GET'||/^\/(marks|lists)/.test(path)))throw new Error('This teacher sign-in is not connected to the school server yet, so marks cannot be loaded or saved. Ask the Super Administrator.');
   const r=await fetch(API.replace(/\/$/,'')+path,{method,headers:{Authorization:'Bearer '+localStorage.getItem('trp_token')},body:body&&JSON.stringify(body)});
   const j=await r.json();if(!r.ok)throw new Error(j.error);return j;
 }
 const fail=e=>showToast(e.message,'error');
 
-// Login
+// Login & roles
 document.querySelectorAll('[onclick*="quickDemoLogin"]').forEach(b=>b.remove());
+quickDemoLogin=function(){showToast('Please sign in with your account.','error')};
 el('preview')?.remove();document.querySelector('a[href="#preview"]')?.remove();
 el('loginEmail').value='';el('loginPass').value='';
-function openPortal(){state.currentUser={name:'Admin',email:'',role:'Super Administrator',initials:'AD'};saveState();enterPortal()}
+
+const TEACHER_PASSWORD='palm2027';                        // password for the Teacher role
+const SESSION_HOURS=12;                                   // teacher session length
+const ROLE_NAME={teacher:'Teacher',head:'Head Teacher',super:'Super Administrator'};
+const initialsOf=n=>(String(n||'U').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'U').toUpperCase();
+function updateLoginHint(){
+  const t={teacher:'Use your teacher ID or email and the teacher password.',head:'Head Teacher account.',super:'Super Administrator account.'};
+  const h=el('loginHint');if(h)h.textContent=t[el('loginRole').value]||'';
+}
+updateLoginHint();
+function startSession(role,name,email){
+  state.currentUser={name,email:email||'',role,initials:initialsOf(name)};
+  try{localStorage.setItem('trp_session',JSON.stringify({exp:Date.now()+SESSION_HOURS*3600*1000}))}catch(e){}
+  state.activeModule='dashboard';saveState();el('loginPass').value='';closeModal('authModal');enterPortal();
+  showToast('Signed in as '+role);
+}
 async function handleLoginSubmit(e){
   e.preventDefault();
-  try{const j=await api('/login','POST',{email:el('loginEmail').value.trim(),password:el('loginPass').value});
-    localStorage.setItem('trp_token',j.token);el('loginPass').value='';closeModal('authModal');state.activeModule='dashboard';openPortal()}catch(x){fail(x)}
+  const pick=el('loginRole').value,id=el('loginEmail').value.trim(),pw=el('loginPass').value;
+  let j=null,err='';
+  try{j=await api('/login','POST',{email:id,password:pw,role:ROLE_NAME[pick]})}catch(x){err=x.message}
+  if(j&&j.token){                                          // account known to the school server
+    localStorage.setItem('trp_token',j.token);
+    const role=Object.values(ROLE_NAME).includes(j.role)?j.role:ROLE_NAME[pick];   // the server's role wins if it sends one
+    return startSession(role,j.name||(role==='Super Administrator'?'Admin':id),id);
+  }
+  if(pick==='teacher'&&pw===TEACHER_PASSWORD&&id){        // teacher password
+    localStorage.removeItem('trp_token');
+    const t=state.teachersList.find(x=>[x.id,x.email,x.name].some(v=>String(v).toLowerCase()===id.toLowerCase()));
+    return startSession('Teacher',t?t.name:id,t?t.email:'');
+  }
+  fail(new Error(pick==='teacher'?'Wrong teacher ID or password.':(err||'Wrong email or password.')));
 }
 const oldLogout=logout;
-logout=function(){localStorage.removeItem('trp_token');oldLogout()};
-if(+(localStorage.getItem('trp_token')||'').split('.')[0]>Date.now())setTimeout(openPortal);else if(state.currentUser)oldLogout();
+logout=function(){localStorage.removeItem('trp_token');localStorage.removeItem('trp_session');oldLogout()};
+(function(){
+  const tok=+(localStorage.getItem('trp_token')||'').split('.')[0]>Date.now();
+  let sess=null;try{sess=JSON.parse(localStorage.getItem('trp_session')||'null')}catch(e){}
+  const cu=state.currentUser;
+  if(cu&&(tok||(cu.role==='Teacher'&&sess&&sess.exp>Date.now()))){/* stay signed in: the page opens the portal on load */}
+  else if(cu)oldLogout();
+})();
 
 // About Us + Gallery (both placed ABOVE the footer)
 (function(){
@@ -3191,7 +3225,7 @@ async function addPhotos(b){
   b.disabled=false;loadGallery();
 }
 const oldSidebar=renderSidebar;
-renderSidebar=function(){oldSidebar();el('sidebarNav').insertAdjacentHTML('afterbegin','<button onclick="navigateTo(\'gallery\')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-left text-slate-300 hover:bg-white/10"><i class="fa-solid fa-images w-4"></i>Gallery</button>')};
+renderSidebar=function(){oldSidebar();if(isSuperAdmin())el('sidebarNav').insertAdjacentHTML('afterbegin','<button onclick="navigateTo(\'gallery\')" class="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl font-medium text-left text-slate-300 hover:bg-white/10"><i class="fa-solid fa-images w-4"></i>Gallery</button>')};
 const oldRender=renderModule;
 renderModule=function(m){
   if(m!=='gallery'){oldRender(m);if(m==='results')loadLists();return}
@@ -3375,7 +3409,8 @@ const T1=()=>CUSTOM||RTERM,Y1=()=>CUSTOM?'':RYEAR;
 const hTitle=()=>T1()+' Examination Results'+(Y1()?' - '+Y1():'');
 const kTitle=()=>T1().toUpperCase()+' EXAMINATION'+(Y1()?' ('+Y1()+')':'');
 const rTitle=()=>T1().toUpperCase()+' EXAMINATION RESULTS'+(Y1()?' \u2014 '+Y1():'');
-const isAdm=()=>typeof canAccessAdmin==='function'&&!!canAccessAdmin();
+const isAdm=()=>typeof canAccessAdmin==='function'&&!!canAccessAdmin();      // upload results: Head Teacher + Super Administrator
+const canDel=()=>typeof isSuperAdmin==='function'&&!!isSuperAdmin();         // delete results: Super Administrator only
 const STDEXAM=/^(First|Second|Third) Term \d{4}$/;
 
 /* ---------- class name -> level (handles Form I / FORM II EAST / STD V / Std 4 West / KG1 ...) ---------- */
@@ -3603,7 +3638,7 @@ async function fetchExam(){
 /* ---------- page ---------- */
 function listHtml(){
   const cl=classes(),cand=cl.reduce((a,c)=>a+DATA[c].rows.length,0),adm=isAdm();
-  const tools=adm?`<div class="bar tools"><label style="flex:2">Upload results (Excel .xlsx) into <b>${esc(EXAM())}</b><input type="file" id="xf" accept=".xlsx,.xls"></label><button id="tpl" style="background:#444;box-shadow:none">Download template</button>${cl.length?`<button id="dela" style="background:#8a1c1c;box-shadow:none">Delete all results</button>`:''}</div>`:'';
+  const tools=adm?`<div class="bar tools"><label style="flex:2">Upload results (Excel .xlsx) into <b>${esc(EXAM())}</b><input type="file" id="xf" accept=".xlsx,.xls"></label><button id="tpl" style="background:#444;box-shadow:none">Download template</button>${cl.length&&canDel()?`<button id="dela" style="background:#8a1c1c;box-shadow:none">Delete all results</button>`:''}</div>`:'';
   const extra=[...new Set(ALL.map(p=>p.exam))].filter(x=>!STDEXAM.test(x));
   const sbar=`<div class="sbar">${cl.length?`<input id="sq" placeholder="Search class by name...">`:''}<select id="trm">${['First Term','Second Term','Third Term'].map(t=>`<option value="${t}"${!CUSTOM&&t===RTERM?' selected':''}>${t}</option>`).join('')}${extra.length?`<optgroup label="Other saved exams">${extra.map(x=>`<option value="#${esc(x)}"${x===CUSTOM?' selected':''}>${esc(x)}</option>`).join('')}</optgroup>`:''}</select><input id="yr" value="${esc(RYEAR)}"${CUSTOM?' disabled':''}></div>`;
   if(!cl.length)return tools+sbar+`<p>${adm?`No results for <b>${esc(EXAM())}</b> yet. Upload your Excel file above (one sheet per class, a Name column, then one column per subject). Marks typed in <b>Fill marks</b> show here when the exam name is exactly <b>${esc(EXAM())}</b>.`:`No results have been published for ${esc(EXAM())} yet.`}</p>`;
@@ -3613,7 +3648,7 @@ function listHtml(){
 }
 function detailHtml(){
   return `<a class="back-link" id="bkl">&larr; Back to class list</a>
-  <div class="bar zbar" style="align-items:center;gap:8px"><span>Zoom:</span><button id="zm" style="padding:8px 16px">&minus;</button><b id="zv">100%</b><button id="zp" style="padding:8px 16px">+</button><button id="zf" style="padding:8px 14px;background:#444;box-shadow:none">Fit to screen</button><label style="flex:1;min-width:140px">Search student<input id="q" placeholder="Name"></label><button onclick="window.print()">Print</button>${isAdm()?`<button id="delc" style="background:#8a1c1c;box-shadow:none">Delete this class</button>`:''}</div>
+  <div class="bar zbar" style="align-items:center;gap:8px"><span>Zoom:</span><button id="zm" style="padding:8px 16px">&minus;</button><b id="zv">100%</b><button id="zp" style="padding:8px 16px">+</button><button id="zf" style="padding:8px 14px;background:#444;box-shadow:none">Fit to screen</button><label style="flex:1;min-width:140px">Search student<input id="q" placeholder="Name"></label><button onclick="window.print()">Print</button>${canDel()?`<button id="delc" style="background:#8a1c1c;box-shadow:none">Delete this class</button>`:''}</div>
   <div id="zbox">${repHtml(VIEWCLS,'')}</div>`;
 }
 function dash(){
@@ -3730,6 +3765,17 @@ const _applyBrand=applyBranding;
 applyBranding=function(){_applyBrand();applySidebarGlass()};
 const _togSide=toggleMobileSidebar;
 toggleMobileSidebar=function(open){_togSide(open);const bg=document.getElementById('sbGlassBg');if(bg)bg.classList.toggle('sb-closed',!open)};
+
+// ===== Role limits =====
+//   Teacher           : view everything, enter / edit marks, own lesson plans, attendance; results are view + print only
+//   Head Teacher      : all of the above + upload results (Excel), manage students & subjects, upload resources
+//   Super Administrator: everything (admin panel, branding, teachers, timetable editing, gallery, delete results)
+const MOD_RULE={admin:()=>isSuperAdmin(),gallery:()=>isSuperAdmin()};
+const _renderGuard=renderModule;
+renderModule=function(m){
+  if(MOD_RULE[m]&&!MOD_RULE[m]()){showToast('Your role cannot open that page.','error');m='dashboard';state.activeModule='dashboard';saveState();renderSidebar()}
+  return _renderGuard(m);
+};
 </script>
 </body>
 </html>
