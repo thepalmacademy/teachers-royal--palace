@@ -1501,7 +1501,8 @@
           ${adminTab === 'teachers' ? `
             <div class="grid lg:grid-cols-12 gap-6">
               <div class="lg:col-span-5 bg-white dark:bg-slate-900 p-6 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-card">
-                <h3 class="font-display font-bold text-base mb-4">Add New Teacher</h3>
+                <h3 class="font-display font-bold text-base mb-1">Add New Teacher</h3>
+                <p class="text-[11px] text-slate-500 mb-4">The teacher signs in with this ID (or the email) and the teacher password.</p>
                 <form onsubmit="handleAddTeacher(event)" class="space-y-3 text-xs sm:text-sm">
                   <input name="name" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-bgLight dark:bg-slate-800 border border-slate-200 dark:border-slate-700" />
                   <div class="grid sm:grid-cols-2 gap-3">
@@ -3117,59 +3118,60 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const inp='class="px-3 py-2 rounded-xl border border-slate-300 text-slate-900 w-full"',btn='class="px-4 py-2 rounded-xl bg-royal text-white text-sm font-bold"';
 async function api(path,method='GET',body){
   if(!API)throw new Error('Paste your Worker address into index.html first.');
-  if(!localStorage.getItem('trp_token')&&path!=='/login'&&(method!=='GET'||/^\/(marks|lists)/.test(path)))throw new Error('This teacher sign-in is not connected to the school server yet, so marks cannot be loaded or saved. Ask the Super Administrator.');
+  if(!localStorage.getItem('trp_token')&&path!=='/login'&&(method!=='GET'||/^\/(marks|lists)/.test(path)))throw new Error('Please sign in again.');
   const r=await fetch(API.replace(/\/$/,'')+path,{method,headers:{Authorization:'Bearer '+localStorage.getItem('trp_token')},body:body&&JSON.stringify(body)});
-  const j=await r.json();if(!r.ok)throw new Error(j.error);return j;
+  const j=await r.json();if(!r.ok){if(r.status===401&&path!=='/login')setTimeout(()=>{try{logout()}catch(e){}});throw new Error(j.error||'Request failed')}return j;
 }
 const fail=e=>showToast(e.message,'error');
 
-// Login & roles
+// Login & roles  (the school server decides who you are and what you may do; this page only shows what your role allows)
 document.querySelectorAll('[onclick*="quickDemoLogin"]').forEach(b=>b.remove());
 quickDemoLogin=function(){showToast('Please sign in with your account.','error')};
 el('preview')?.remove();document.querySelector('a[href="#preview"]')?.remove();
 el('loginEmail').value='';el('loginPass').value='';
 
-const TEACHER_PASSWORD='palm2027';                        // password for the Teacher role
-const SESSION_HOURS=12;                                   // teacher session length
 const ROLE_NAME={teacher:'Teacher',head:'Head Teacher',super:'Super Administrator'};
 const initialsOf=n=>(String(n||'U').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2)||'U').toUpperCase();
 function updateLoginHint(){
-  const t={teacher:'Use your teacher ID or email and the teacher password.',head:'Head Teacher account.',super:'Super Administrator account.'};
+  const t={teacher:'Use your teacher ID (or email) and the teacher password.',head:'Use the Head Teacher email and password.',super:'Use the administrator email and password.'};
   const h=el('loginHint');if(h)h.textContent=t[el('loginRole').value]||'';
 }
 updateLoginHint();
 function startSession(role,name,email){
   state.currentUser={name,email:email||'',role,initials:initialsOf(name)};
-  try{localStorage.setItem('trp_session',JSON.stringify({exp:Date.now()+SESSION_HOURS*3600*1000}))}catch(e){}
   state.activeModule='dashboard';saveState();el('loginPass').value='';closeModal('authModal');enterPortal();
   showToast('Signed in as '+role);
 }
 async function handleLoginSubmit(e){
   e.preventDefault();
   const pick=el('loginRole').value,id=el('loginEmail').value.trim(),pw=el('loginPass').value;
-  let j=null,err='';
-  try{j=await api('/login','POST',{email:id,password:pw,role:ROLE_NAME[pick]})}catch(x){err=x.message}
-  if(j&&j.token){                                          // account known to the school server
+  try{
+    const j=await api('/login','POST',{email:id,password:pw,role:ROLE_NAME[pick]});
     localStorage.setItem('trp_token',j.token);
-    const role=Object.values(ROLE_NAME).includes(j.role)?j.role:ROLE_NAME[pick];   // the server's role wins if it sends one
-    return startSession(role,j.name||(role==='Super Administrator'?'Admin':id),id);
-  }
-  if(pick==='teacher'&&pw===TEACHER_PASSWORD&&id){        // teacher password
-    localStorage.removeItem('trp_token');
-    const t=state.teachersList.find(x=>[x.id,x.email,x.name].some(v=>String(v).toLowerCase()===id.toLowerCase()));
-    return startSession('Teacher',t?t.name:id,t?t.email:'');
-  }
-  fail(new Error(pick==='teacher'?'Wrong teacher ID or password.':(err||'Wrong email or password.')));
+    startSession(Object.values(ROLE_NAME).includes(j.role)?j.role:'Teacher',j.name||id,j.email||id);   // the server's answer decides the role
+  }catch(x){fail(x)}
 }
 const oldLogout=logout;
-logout=function(){localStorage.removeItem('trp_token');localStorage.removeItem('trp_session');oldLogout()};
+logout=function(){localStorage.removeItem('trp_token');oldLogout()};
 (function(){
+  if(localStorage.getItem('trp_ver')!=='3'){localStorage.setItem('trp_ver','3');localStorage.removeItem('trp_token');localStorage.removeItem('trp_session')}   // old sign-ins end once
   const tok=+(localStorage.getItem('trp_token')||'').split('.')[0]>Date.now();
-  let sess=null;try{sess=JSON.parse(localStorage.getItem('trp_session')||'null')}catch(e){}
-  const cu=state.currentUser;
-  if(cu&&(tok||(cu.role==='Teacher'&&sess&&sess.exp>Date.now()))){/* stay signed in: the page opens the portal on load */}
-  else if(cu)oldLogout();
+  if(state.currentUser&&!tok)oldLogout();
 })();
+
+// ===== Teachers are kept on the school server (same list on every phone and computer) =====
+async function loadTeachers(){
+  try{
+    state.teachersList=await api('/teachers');saveState();
+    if(!state.teachersList.some(t=>t.name===selectedTeacherForTT))selectedTeacherForTT=state.teachersList[0]?state.teachersList[0].name:'';
+  }catch(e){}
+}
+const _enterPortal=enterPortal;
+enterPortal=function(){_enterPortal();loadTeachers().then(()=>{if(state.currentUser&&['admin','timetable'].includes(state.activeModule))renderModule(state.activeModule)})};
+const teacherBody=fd=>({id:fd.get('id'),name:fd.get('name'),email:fd.get('email'),dept:fd.get('dept'),role:fd.get('role'),classes:fd.get('classes')});
+handleAddTeacher=async function(e){e.preventDefault();try{await api('/teachers','POST',teacherBody(new FormData(e.target)));await loadTeachers();renderModule('admin');showToast('Teacher added. They can now sign in with their ID or email.')}catch(x){fail(x)}};
+saveEditTeacher=async function(e,id){e.preventDefault();try{await api('/teachers?id='+encodeURIComponent(id),'PUT',teacherBody(new FormData(e.target)));await loadTeachers();closeModal('genericModal');renderModule('admin');showToast('Teacher updated!')}catch(x){fail(x)}};
+deleteTeacher=async function(id){if(!confirm('Remove this teacher? They will no longer be able to sign in.'))return;try{await api('/teachers?id='+encodeURIComponent(id),'DELETE');await loadTeachers();renderModule('admin');showToast('Teacher removed.','info')}catch(x){fail(x)}};
 
 // About Us + Gallery (both placed ABOVE the footer)
 (function(){
